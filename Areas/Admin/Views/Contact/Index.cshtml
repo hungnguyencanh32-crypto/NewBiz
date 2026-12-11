@@ -1,0 +1,180 @@
+@model IEnumerable<NewBiz.Models.tblContact>
+
+@{
+    ViewData["Title"] = "Quản lý phản hồi liên hệ";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    var blockedEmails = new HashSet<string>(
+        (ViewBag.BlockedEmails as IEnumerable<string>
+            ?? Enumerable.Empty<string>())
+            .Select(e => e.Trim()),
+        StringComparer.OrdinalIgnoreCase
+    );
+}
+<div class="container-fluid">
+
+    <h1 class="h3 mb-2 text-gray-800">
+        Quản Lý Phản Hồi & Liên Hệ
+    </h1>
+
+    <p class="mb-4">
+        Danh sách tin nhắn, câu hỏi và ý kiến đóng góp từ sinh viên.
+    </p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-warning">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                Hộp Thư Phản Hồi
+            </h6>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+
+                <table class="table table-bordered" width="100%" cellspacing="0">
+
+                    <thead>
+                        <tr>
+                            <th>Họ tên</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Ngày gửi</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center" style="min-width: 200px;">
+                                Thao tác
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="font-weight-bold">
+                                        @item.Name
+                                    </td>
+
+                                    <td>
+                                        @item.Email
+                                    </td>
+
+                                    <td>
+                                        Chưa cung cấp
+                                    </td>
+
+                                    <td>
+                                        @item.CreatedDate
+                                    </td>
+
+                                    <td>
+                                        @if (item.IsRead == true)
+                                        {
+                                            <span class="badge badge-secondary">
+                                                Đã đọc
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger">
+                                                Chưa đọc
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        <!-- Xem chi tiết -->
+                                        <a asp-area="Admin" asp-controller="Contact" asp-action="Details"
+                                           asp-route-id="@item.ContactID" class="btn btn-info btn-sm mb-1">
+                                            <i class="fas fa-eye"></i>
+                                            Xem
+                                        </a>
+
+                                        
+                                        @{
+                                            bool isBlocked = !string.IsNullOrWhiteSpace(item.Email)
+                                                && blockedEmails.Contains(item.Email.Trim());
+                                        }
+
+                                        @if (isBlocked)
+                                        {
+                                            <!-- Bỏ chặn -->
+                                            <form asp-area="Admin" asp-controller="Contact" asp-action="Unblock"
+                                                  asp-route-id="@item.ContactID" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Bạn có chắc muốn bỏ chặn email này?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit" class="btn btn-success btn-sm mb-1">
+                                                    <i class="fas fa-unlock"></i>
+                                                    Bỏ chặn
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <!-- Chặn -->
+                                            <form asp-area="Admin" asp-controller="Contact" asp-action="Block"
+                                                  asp-route-id="@item.ContactID" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Bạn có chắc muốn chặn email này?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit" class="btn btn-dark btn-sm mb-1"
+                                                        disabled="@(string.IsNullOrWhiteSpace(item.Email))">
+                                                    <i class="fas fa-ban"></i>
+                                                    Chặn
+                                                </button>
+                                            </form>
+                                        }
+
+
+                                        <!-- Xóa bằng POST -->
+                                        <form asp-area="Admin" asp-controller="Contact" asp-action="Delete"
+                                              asp-route-id="@item.ContactID" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa phản hồi này không?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit" class="btn btn-danger btn-sm mb-1">
+                                                <i class="fas fa-trash"></i>
+                                                Xóa
+                                            </button>
+                                        </form>
+
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    Chưa có phản hồi nào trong hệ thống.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+</div>

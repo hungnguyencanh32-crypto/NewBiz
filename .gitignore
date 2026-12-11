@@ -1,0 +1,24 @@
+# Thu muc build .NET
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Cau hinh rieng va thong tin nhay cam
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.*
+*.pfx
+*.p12
+
+# Log va file tam
+logs/
+*.log
+*.tmp
